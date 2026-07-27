@@ -1,6 +1,6 @@
 [gd_scene load_steps=3 format=3]
 
-[ext_resource type="Script" path="res://script/brick.gd" id="1_brick"]
+[ext_resource type="Script" path="res://script/level/brick.gd" id="1_brick"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_brick"]
 size = Vector2(52, 22)

@@ -1,10 +1,10 @@
 extends GutTest
 ## Tests for LevelData — delegates brick building to its encoding strategy.
 
-const BrickSpec = preload("res://script/brick_spec.gd")
-const LevelData = preload("res://script/level_data.gd")
-const AsciiLayout = preload("res://script/ascii_layout.gd")
-const PolygonLayout = preload("res://script/polygon_layout.gd")
+const BrickSpec = preload("res://script/level/brick_spec.gd")
+const LevelData = preload("res://script/level/level_data.gd")
+const AsciiLayout = preload("res://script/level/ascii_layout.gd")
+const PolygonLayout = preload("res://script/level/polygon_layout.gd")
 
 
 func _make_spec(color: Color) -> BrickSpec:

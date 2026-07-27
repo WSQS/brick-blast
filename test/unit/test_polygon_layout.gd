@@ -1,8 +1,8 @@
 extends GutTest
 ## Tests for PolygonLayout — passes pre-defined polygons through to brick instances.
 
-const BrickSpec = preload("res://script/brick_spec.gd")
-const PolygonLayout = preload("res://script/polygon_layout.gd")
+const BrickSpec = preload("res://script/level/brick_spec.gd")
+const PolygonLayout = preload("res://script/level/polygon_layout.gd")
 
 
 func _make_spec(color: Color) -> BrickSpec:

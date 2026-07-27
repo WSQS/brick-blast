@@ -1,7 +1,7 @@
 extends GutTest
 ## Tests for brick.gd configure() and on_hit() after the polygon refactor.
 
-const BrickSpec = preload("res://script/brick_spec.gd")
+const BrickSpec = preload("res://script/level/brick_spec.gd")
 const BrickScene: PackedScene = preload("res://scene/brick.tscn")
 
 

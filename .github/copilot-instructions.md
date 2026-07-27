@@ -119,7 +119,7 @@ Start-Process "C:\Program Files (x86)\Steam\steamapps\common\Godot Engine\godot.
 - **Formatting**: `gdformat` runs automatically via pre-commit hook (`hooks/pre-commit`). First-time setup: `sh hooks/install.sh`
 - Static helper methods prefixed with `calc_` / `bounce_` on `ball.gd`
 - Collision layer/mask: ball on layer 2 mask 1 (balls don't collide with each other); paddle/brick/wall on layer 1 mask 1
-- Scene scripts go in `script/`, scene files in `scene/`, tests in `test/unit/`
+- Scene scripts go in `script/` (runtime) or `script/level/` (level system), scene files in `scene/`, tests in `test/unit/`
 - Update `CHANGELOG.md` for notable changes
 
 ## PR & Git Workflow

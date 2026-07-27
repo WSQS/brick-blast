@@ -1,8 +1,8 @@
 extends GutTest
 ## Tests for AsciiLayout — converts ASCII rows into polygon brick instances.
 
-const BrickSpec = preload("res://script/brick_spec.gd")
-const AsciiLayout = preload("res://script/ascii_layout.gd")
+const BrickSpec = preload("res://script/level/brick_spec.gd")
+const AsciiLayout = preload("res://script/level/ascii_layout.gd")
 
 
 func _make_spec(color: Color) -> BrickSpec:

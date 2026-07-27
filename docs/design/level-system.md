@@ -56,7 +56,7 @@ LevelData.build_bricks()
 A brick **type** (color + stats + behaviors). Does **not** contain position — position is decided by the layout.
 
 ```gdscript
-# script/brick_spec.gd
+# script/level/brick_spec.gd
 class_name BrickSpec
 extends Resource
 
@@ -72,7 +72,7 @@ extends Resource
 Hook into brick lifecycle events. Subclassed per behavior type.
 
 ```gdscript
-# script/brick_behavior.gd
+# script/level/brick_behavior.gd
 class_name BrickBehavior
 extends Resource
 
@@ -101,7 +101,7 @@ No `BrickContext` abstract class is introduced (YAGNI). If multiple context impl
 ### BrickLayout (abstract strategy)
 
 ```gdscript
-# script/brick_layout.gd
+# script/level/brick_layout.gd
 class_name BrickLayout
 extends Resource
 
@@ -119,7 +119,7 @@ The base holds **no data fields** — each subclass owns its own data. This is p
 ### AsciiLayout
 
 ```gdscript
-# script/ascii_layout.gd
+# script/level/ascii_layout.gd
 class_name AsciiLayout
 extends BrickLayout
 
@@ -159,7 +159,7 @@ func _cell_polygon(col: int, row: int) -> PackedVector2Array:
 ### PolygonLayout
 
 ```gdscript
-# script/polygon_layout.gd
+# script/level/polygon_layout.gd
 class_name PolygonLayout
 extends BrickLayout
 
@@ -185,7 +185,7 @@ func build(specs: Dictionary) -> Array[Dictionary]:
 ### LevelData
 
 ```gdscript
-# script/level_data.gd
+# script/level/level_data.gd
 class_name LevelData
 extends Resource
 
@@ -215,7 +215,7 @@ After:
 
 All bricks use the polygon path regardless of shape. Rectangles (4 axis-aligned vertices) are not special-cased; the physics engine handles them efficiently anyway (decision B1).
 
-### Script (`script/brick.gd`)
+### Script (`script/level/brick.gd`)
 
 ```gdscript
 extends StaticBody2D
@@ -356,9 +356,9 @@ Each level is a `.tres` file under `res://levels/`. Example (ASCII):
 ```tres
 [gd_resource type="Resource" script_class="LevelData" load_steps=4]
 
-[ext_resource type="Script" path="res://script/level_data.gd" id="1"]
-[ext_resource type="Script" path="res://script/ascii_layout.gd" id="2"]
-[ext_resource type="Script" path="res://script/brick_spec.gd" id="3"]
+[ext_resource type="Script" path="res://script/level/level_data.gd" id="1"]
+[ext_resource type="Script" path="res://script/level/ascii_layout.gd" id="2"]
+[ext_resource type="Script" path="res://script/level/brick_spec.gd" id="3"]
 
 [sub_resource type="Resource" id="red_spec"]
 script = ExtResource("3")
