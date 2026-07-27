@@ -61,11 +61,25 @@ func apply_damage(amount: int, ball: Node, context: Node) -> bool:
 			if b.on_hit(self, ball, context):
 				break  # behavior consumed the hit; skip remaining
 	if hp <= 0:
-		if spec:
-			for b in spec.behaviors:
-				b.on_destroy(self, context)
-		destroy()
+		_trigger_on_destroy(context)
 	return _destroyed
+
+
+## Apply damage without triggering on_hit behaviors. Used after pierce exchange
+## to apply bounce damage without double-triggering behaviors.
+func apply_raw_damage(amount: int, context: Node) -> void:
+	if _destroyed or amount <= 0:
+		return
+	hp -= amount
+	if hp <= 0:
+		_trigger_on_destroy(context)
+
+
+func _trigger_on_destroy(context: Node) -> void:
+	if spec:
+		for b in spec.behaviors:
+			b.on_destroy(self, context)
+	destroy()
 
 
 func destroy() -> void:

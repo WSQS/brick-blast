@@ -136,3 +136,34 @@ func test_configure_with_empty_polygon_keeps_default_colorrect() -> void:
 	# Don't call configure — brick should still work with defaults
 	assert_true(brick.has_node("ColorRect"), "Default ColorRect should exist")
 	assert_true(brick.has_node("CollisionShape2D"), "Default CollisionShape2D should exist")
+
+
+# Mock behavior that counts how many times on_hit is called.
+class CountingBehavior:
+	extends BrickBehavior
+	var hit_count: int = 0
+
+	func on_hit(_brick: Node, _ball: Node, _context: Node) -> bool:
+		hit_count += 1
+		return false
+
+
+func test_pierce_bounce_does_not_double_trigger_on_hit() -> void:
+	# Regression: when ball pierces and brick survives, apply_damage(exchange)
+	# triggers on_hit behaviors. Then collider.on_hit() calls apply_damage(1)
+	# which triggers them AGAIN — double trigger in one collision.
+	# Fix: pierce bounce should use apply_raw_damage (skips on_hit behaviors).
+	var spec := _make_spec(Color.RED, 5)
+	var behavior := CountingBehavior.new()
+	spec.behaviors = [behavior]
+
+	var brick := BrickScene.instantiate()
+	add_child_autofree(brick)
+	brick.configure(spec, _make_rect_polygon())
+
+	# Simulate pierce: exchange=3 (brick survives), then bounce damage=1
+	brick.apply_damage(3, null, null)
+	assert_eq(behavior.hit_count, 1, "on_hit should fire once after exchange")
+	brick.apply_raw_damage(1, null)
+	assert_eq(behavior.hit_count, 1, "on_hit should NOT fire again from bounce damage")
+	assert_eq(brick.hp, 1, "hp should be 5 - 3 - 1 = 1")

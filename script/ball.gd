@@ -49,7 +49,7 @@ func _physics_process(delta: float) -> void:
 					collider.on_hit(self, parent)
 			else:
 				velocity = velocity.bounce(collision.get_normal())
-				collider.on_hit(self, parent)
+				collider.apply_raw_damage(1, parent)
 		elif collider == parent.get("paddle"):
 			if global_position.y < collider.global_position.y:
 				# Ball hits paddle from above — normal paddle bounce
