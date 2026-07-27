@@ -47,7 +47,7 @@ brick-blast/
 ├── scene/          # .tscn scene files (main, menu, ball, brick, paddle, upgrade_panel)
 ├── script/         # .gd scripts
 ├── levels/         # LevelData .tres files (one per level)
-├── test/unit/      # GUT unit tests (112 tests)
+├── test/unit/      # GUT unit tests (122 tests)
 ├── docs/           # Design decisions, roadmap, analysis
 ├── addons/gut/     # GUT testing framework
 ├── .github/        # CI workflows, copilot instructions, skills

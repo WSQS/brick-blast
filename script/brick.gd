@@ -103,7 +103,10 @@ func _rebuild_collision() -> void:
 			has_node("CollisionShape2D")
 			and ($CollisionShape2D as CollisionShape2D).shape is ConvexPolygonShape2D
 		):
-			($CollisionShape2D as CollisionShape2D).shape = RectangleShape2D.new()
+			var rect := RectangleShape2D.new()
+			if has_node("ColorRect"):
+				rect.size = ($ColorRect as ColorRect).size
+			($CollisionShape2D as CollisionShape2D).shape = rect
 		return
 	var shape := ConvexPolygonShape2D.new()
 	shape.points = polygon
