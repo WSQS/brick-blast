@@ -59,21 +59,21 @@ func test_configure_replaces_collision_shape() -> void:
 	)
 
 
-func test_on_hit_decrements_hp() -> void:
+func test_apply_damage_1_decrements_hp() -> void:
 	var brick := BrickScene.instantiate()
 	add_child_autofree(brick)
 	brick.configure(_make_spec(Color.RED, 2), _make_rect_polygon())
-	brick.on_hit(null, null)
-	assert_eq(brick.hp, 1, "on_hit should decrement hp from 2 to 1")
+	brick.apply_damage(1, null, null)
+	assert_eq(brick.hp, 1, "apply_damage(1) should decrement hp from 2 to 1")
 	assert_false(brick._destroyed, "Brick should not be destroyed at hp=1")
 
 
-func test_on_hit_destroys_at_zero_hp() -> void:
+func test_apply_damage_1_destroys_at_zero_hp() -> void:
 	var brick := BrickScene.instantiate()
 	add_child_autofree(brick)
 	brick.configure(_make_spec(Color.RED, 1), _make_rect_polygon())
 	watch_signals(brick)
-	brick.on_hit(null, null)
+	brick.apply_damage(1, null, null)
 	assert_signal_emitted(brick, "destroyed", "destroyed signal should fire when hp reaches 0")
 	assert_true(brick._destroyed, "Brick should be marked destroyed")
 
@@ -109,14 +109,14 @@ func test_apply_damage_overkill_destroys() -> void:
 	assert_signal_emitted(brick, "destroyed", "destroyed should fire on overkill")
 
 
-func test_on_hit_is_noop_when_already_destroyed() -> void:
+func test_apply_damage_is_noop_when_already_destroyed() -> void:
 	var brick := BrickScene.instantiate()
 	add_child_autofree(brick)
 	brick.configure(_make_spec(Color.RED, 1), _make_rect_polygon())
 	brick.destroy()
 	# Second hit should not emit destroyed again
 	watch_signals(brick)
-	brick.on_hit(null, null)
+	brick.apply_damage(1, null, null)
 	assert_signal_not_emitted(brick, "destroyed", "Already-destroyed brick should not re-emit")
 
 
@@ -139,11 +139,8 @@ class CountingBehavior:
 		return false
 
 
-func test_pierce_bounce_does_not_double_trigger_on_hit() -> void:
-	# Regression: when ball pierces and brick survives, apply_damage(exchange)
-	# triggers on_hit behaviors. Then collider.on_hit() calls apply_damage(1)
-	# which triggers them AGAIN — double trigger in one collision.
-	# Fix: pierce bounce should use apply_raw_damage (skips on_hit behaviors).
+func test_single_apply_damage_triggers_on_hit_once() -> void:
+	# One collision = one apply_damage call = one on_hit behavior trigger.
 	var spec := _make_spec(Color.RED, 5)
 	var behavior := CountingBehavior.new()
 	spec.behaviors = [behavior]
@@ -152,9 +149,7 @@ func test_pierce_bounce_does_not_double_trigger_on_hit() -> void:
 	add_child_autofree(brick)
 	brick.configure(spec, _make_rect_polygon())
 
-	# Simulate pierce: exchange=3 (brick survives), then bounce damage=1
-	brick.apply_damage(3, null, null)
-	assert_eq(behavior.hit_count, 1, "on_hit should fire once after exchange")
-	brick.apply_raw_damage(1, null)
-	assert_eq(behavior.hit_count, 1, "on_hit should NOT fire again from bounce damage")
-	assert_eq(brick.hp, 1, "hp should be 5 - 3 - 1 = 1")
+	# Simulate pierce bounce: exchange=3 + bounce=1 = 4 total damage
+	brick.apply_damage(4, null, null)
+	assert_eq(behavior.hit_count, 1, "on_hit should fire exactly once per apply_damage call")
+	assert_eq(brick.hp, 1, "hp should be 5 - 4 = 1")

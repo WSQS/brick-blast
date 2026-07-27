@@ -30,13 +30,8 @@ func trigger_on_spawn(context: Node) -> void:
 			b.on_spawn(self, context)
 
 
-## Called when the ball hits this brick without pierce. Applies 1 damage.
-func on_hit(ball: Node, context: Node) -> void:
-	apply_damage(1, ball, context)
-
-
-## Apply `amount` damage (pierce exchange may be > 1). Triggers on_hit behaviors
-## once, then on_destroy + destroy when hp reaches 0. Returns true if destroyed.
+## Apply `amount` damage. Triggers on_hit behaviors once, then on_destroy +
+## destroy when hp reaches 0. Returns true if destroyed.
 func apply_damage(amount: int, ball: Node, context: Node) -> bool:
 	if _destroyed or amount <= 0:
 		return _destroyed
@@ -48,16 +43,6 @@ func apply_damage(amount: int, ball: Node, context: Node) -> bool:
 	if hp <= 0:
 		_trigger_on_destroy(context)
 	return _destroyed
-
-
-## Apply damage without triggering on_hit behaviors. Used after pierce exchange
-## to apply bounce damage without double-triggering behaviors.
-func apply_raw_damage(amount: int, context: Node) -> void:
-	if _destroyed or amount <= 0:
-		return
-	hp -= amount
-	if hp <= 0:
-		_trigger_on_destroy(context)
 
 
 func _trigger_on_destroy(context: Node) -> void:

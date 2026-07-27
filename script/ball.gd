@@ -40,16 +40,18 @@ func _physics_process(delta: float) -> void:
 				# Pierce exchanges 1:1 with brick hp. Dies → pass through; else bounce.
 				var exchange: int = calc_pierce_exchange(pierce_count, collider.hp)
 				pierce_count -= exchange
-				var destroyed: bool = collider.apply_damage(exchange, self, parent)
-				if destroyed:
+				if exchange >= collider.hp:
+					# Exchange kills the brick → pass through
+					collider.apply_damage(exchange, self, parent)
 					add_collision_exception_with(collider)
 					move_and_collide(collision.get_remainder())
 				else:
+					# Brick survives exchange → bounce, add 1 bounce damage
 					velocity = velocity.bounce(collision.get_normal())
-					collider.on_hit(self, parent)
+					collider.apply_damage(exchange + 1, self, parent)
 			else:
 				velocity = velocity.bounce(collision.get_normal())
-				collider.apply_raw_damage(1, parent)
+				collider.apply_damage(1, self, parent)
 		elif collider == parent.get("paddle"):
 			if global_position.y < collider.global_position.y:
 				# Ball hits paddle from above — normal paddle bounce
