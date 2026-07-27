@@ -371,6 +371,23 @@ func test_all_balls_lost_costs_life() -> void:
 	assert_eq(main.lives, lives_before - 1, "All balls gone → lose a life")
 
 
+func test_multi_ball_respawned_after_life_lost() -> void:
+	# Regression: with MULTI_BALL=1, losing all balls should respawn 2 balls
+	main.upgrades[Upgrade.Type.MULTI_BALL] = 1
+	main._start_next_round()
+	assert_eq(main.balls.size(), 2, "MULTI_BALL=1 + base = 2 balls after start_next_round")
+	main.state = main.State.PLAYING
+
+	# Lose both balls
+	for i in range(2):
+		var ball: CharacterBody2D = main.balls[0]
+		ball.force_update_transform()
+		ball.global_position.y = main.playfield.end.y + 100
+		ball._physics_process(0.016)
+
+	assert_eq(main.balls.size(), 2, "Should respawn 1 base + 1 extra after losing all balls")
+
+
 func test_paddle_wide_updates_visual_rect() -> void:
 	# Ensure playfield is wide enough for paddle to widen (test env may be small)
 	main.playfield = Rect2(0, 0, 480, 720)
