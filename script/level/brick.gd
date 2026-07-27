@@ -3,28 +3,14 @@ extends StaticBody2D
 ##
 ## Bricks are configured via configure(spec, polygon) which sets up the
 ## visual (Polygon2D), collision (ConvexPolygonShape2D), color, hp, and
-## behaviors. For backwards compatibility with existing scenes/tests, a
-## default ColorRect + RectangleShape2D is preserved until configure() is
-## called.
+## behaviors.
 
 signal destroyed
-
-@export var color: Color = Color("e94560"):
-	set(v):
-		color = v
-		if has_node("ColorRect"):
-			($ColorRect as ColorRect).color = color
 
 var spec: BrickSpec
 var polygon: PackedVector2Array = PackedVector2Array()
 var hp: int = 1
 var _destroyed: bool = false
-
-
-func _ready() -> void:
-	# Apply the default color to the ColorRect if it exists (scene-placed brick).
-	if has_node("ColorRect"):
-		($ColorRect as ColorRect).color = color
 
 
 ## Configure this brick from a BrickSpec and a polygon (local-space vertices).
@@ -33,8 +19,7 @@ func configure(s: BrickSpec, poly: PackedVector2Array) -> void:
 	spec = s
 	polygon = poly
 	hp = s.hp
-	color = s.color
-	_rebuild_visual()
+	_rebuild_visual(s.color)
 	_rebuild_collision()
 
 
@@ -90,39 +75,19 @@ func destroy() -> void:
 	queue_free()
 
 
-func _rebuild_visual() -> void:
-	if polygon.size() < 3:
-		if has_node("Polygon2D"):
-			($Polygon2D as Polygon2D).visible = false
-		if has_node("ColorRect"):
-			($ColorRect as ColorRect).visible = true
-		return
-	# Hide the default ColorRect, show a Polygon2D
-	if has_node("ColorRect"):
-		($ColorRect as ColorRect).visible = false
+func _rebuild_visual(brick_color: Color) -> void:
 	var poly_node: Polygon2D
 	if has_node("Polygon2D"):
 		poly_node = $Polygon2D
-		poly_node.visible = true
 	else:
 		poly_node = Polygon2D.new()
 		poly_node.name = "Polygon2D"
 		add_child(poly_node)
 	poly_node.polygon = polygon
-	poly_node.color = color
+	poly_node.color = brick_color
 
 
 func _rebuild_collision() -> void:
-	if polygon.size() < 3:
-		if (
-			has_node("CollisionShape2D")
-			and ($CollisionShape2D as CollisionShape2D).shape is ConvexPolygonShape2D
-		):
-			var rect := RectangleShape2D.new()
-			if has_node("ColorRect"):
-				rect.size = ($ColorRect as ColorRect).size
-			($CollisionShape2D as CollisionShape2D).shape = rect
-		return
 	var shape := ConvexPolygonShape2D.new()
 	shape.points = polygon
 	var col: CollisionShape2D

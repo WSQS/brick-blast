@@ -28,7 +28,8 @@ func test_configure_sets_color() -> void:
 	add_child_autofree(brick)
 	var spec := _make_spec(Color.BLUE)
 	brick.configure(spec, _make_rect_polygon())
-	assert_eq(brick.color, Color.BLUE, "configure() should set color from spec")
+	var poly := brick.get_node("Polygon2D") as Polygon2D
+	assert_eq(poly.color, Color.BLUE, "configure() should set polygon color from spec")
 
 
 func test_configure_sets_hp() -> void:
@@ -126,16 +127,6 @@ func test_destroy_is_idempotent() -> void:
 	brick.destroy()
 	brick.destroy()
 	assert_signal_emit_count(brick, "destroyed", 1, "destroy() should only emit once")
-
-
-func test_configure_with_empty_polygon_keeps_default_colorrect() -> void:
-	# When polygon is empty (e.g. scene-placed brick not yet configured),
-	# the default ColorRect + RectangleShape2D should remain.
-	var brick := BrickScene.instantiate()
-	add_child_autofree(brick)
-	# Don't call configure — brick should still work with defaults
-	assert_true(brick.has_node("ColorRect"), "Default ColorRect should exist")
-	assert_true(brick.has_node("CollisionShape2D"), "Default CollisionShape2D should exist")
 
 
 # Mock behavior that counts how many times on_hit is called.
