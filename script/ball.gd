@@ -42,7 +42,8 @@ func _physics_process(delta: float) -> void:
 				pierce_count -= exchange
 				var destroyed: bool = collider.apply_damage(exchange, self, parent)
 				if destroyed:
-					global_position += collision.get_remainder()
+					add_collision_exception_with(collider)
+					move_and_collide(collision.get_remainder())
 				else:
 					velocity = velocity.bounce(collision.get_normal())
 			else:

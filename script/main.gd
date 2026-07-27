@@ -132,6 +132,9 @@ func _spawn_bricks() -> void:
 	for brick: Node in bricks.get_children():
 		brick.queue_free()
 	bricks_left = 0
+	if not brick_scene:
+		push_error("main.gd: no brick_scene configured")
+		return
 	if levels.is_empty():
 		push_error("main.gd: no levels configured")
 		return
@@ -148,11 +151,13 @@ func _spawn_bricks() -> void:
 		brick.add_to_group("brick")
 		brick.destroyed.connect(_on_brick_destroyed)
 		bricks.add_child(brick)
-		brick.trigger_on_spawn(self)
 		bricks_left += 1
+		brick.trigger_on_spawn(self)
 
 
 func _polygon_centroid(polygon: PackedVector2Array) -> Vector2:
+	if polygon.is_empty():
+		return Vector2.ZERO
 	var sum := Vector2.ZERO
 	for v in polygon:
 		sum += v

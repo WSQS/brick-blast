@@ -78,7 +78,11 @@ func destroy() -> void:
 
 func _rebuild_visual() -> void:
 	if polygon.size() < 3:
-		return  # Not enough vertices for a polygon; keep default ColorRect
+		if has_node("Polygon2D"):
+			($Polygon2D as Polygon2D).visible = false
+		if has_node("ColorRect"):
+			($ColorRect as ColorRect).visible = true
+		return
 	# Hide the default ColorRect, show a Polygon2D
 	if has_node("ColorRect"):
 		($ColorRect as ColorRect).visible = false
@@ -95,7 +99,12 @@ func _rebuild_visual() -> void:
 
 func _rebuild_collision() -> void:
 	if polygon.size() < 3:
-		return  # Keep existing CollisionShape2D (RectangleShape2D default)
+		if (
+			has_node("CollisionShape2D")
+			and ($CollisionShape2D as CollisionShape2D).shape is ConvexPolygonShape2D
+		):
+			($CollisionShape2D as CollisionShape2D).shape = RectangleShape2D.new()
+		return
 	var shape := ConvexPolygonShape2D.new()
 	shape.points = polygon
 	var col: CollisionShape2D
