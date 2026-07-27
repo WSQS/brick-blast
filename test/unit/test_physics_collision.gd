@@ -10,6 +10,7 @@ extends GutTest
 const BallScene: PackedScene = preload("res://scene/ball.tscn")
 const BrickScene: PackedScene = preload("res://scene/brick.tscn")
 const PaddleScene: PackedScene = preload("res://scene/paddle.tscn")
+const BrickSpec = preload("res://script/level/brick_spec.gd")
 
 var ball: CharacterBody2D
 var brick: StaticBody2D
@@ -28,6 +29,14 @@ func before_each() -> void:
 	# Groups from .tscn may not persist in test context — add explicitly
 	if not brick.is_in_group("brick"):
 		brick.add_to_group("brick")
+	# Configure brick with a standard rect polygon + spec for collision
+	var spec := BrickSpec.new()
+	spec.color = Color.RED
+	spec.hp = 99
+	var poly := PackedVector2Array(
+		[Vector2(-26, -11), Vector2(26, -11), Vector2(26, 11), Vector2(-26, 11)]
+	)
+	brick.configure(spec, poly)
 
 
 func _on_ball_lost() -> void:
