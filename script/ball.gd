@@ -46,6 +46,7 @@ func _physics_process(delta: float) -> void:
 					move_and_collide(collision.get_remainder())
 				else:
 					velocity = velocity.bounce(collision.get_normal())
+					collider.on_hit(self, parent)
 			else:
 				velocity = velocity.bounce(collision.get_normal())
 				collider.on_hit(self, parent)
@@ -75,9 +76,11 @@ func _handle_walls() -> void:
 
 
 ## Pierce exchanges 1:1 with brick hp. Returns damage amount applied to both.
-## pierce 3 + hp 5 → 3 (hp left 2, pierce 0, bounce)
-## pierce 3 + hp 3 → 3 (brick dies, pierce 0, pass through)
-## pierce 3 + hp 1 → 1 (brick dies, pierce 2, pass through)
+## If brick survives the exchange, the bounce still deals 1 damage (on_hit).
+## pierce 3 + hp 5 → exchange 3 + on_hit → hp 1 left, pierce 0, bounce
+## pierce 3 + hp 4 → exchange 3 + on_hit → destroyed, pierce 0, pass through
+## pierce 3 + hp 3 → exchange 3 → destroyed, pierce 0, pass through
+## pierce 3 + hp 1 → exchange 1 → destroyed, pierce 2, pass through
 static func calc_pierce_exchange(pierce: int, brick_hp: int) -> int:
 	if pierce <= 0 or brick_hp <= 0:
 		return 0
