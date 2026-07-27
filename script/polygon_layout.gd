@@ -19,6 +19,9 @@ func build(specs: Dictionary) -> Array[Dictionary]:
 		if not specs.has(key):
 			push_error("PolygonLayout: unknown spec_key '%s'" % key)
 			continue
-		var polygon: PackedVector2Array = entry.get("polygon", PackedVector2Array())
+		if not entry.has("polygon"):
+			push_error("PolygonLayout: entry missing 'polygon' key")
+			continue
+		var polygon: PackedVector2Array = entry["polygon"]
 		result.append({"polygon": polygon, "spec": specs[key]})
 	return result

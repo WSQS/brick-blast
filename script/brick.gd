@@ -89,6 +89,7 @@ func _rebuild_visual() -> void:
 	var poly_node: Polygon2D
 	if has_node("Polygon2D"):
 		poly_node = $Polygon2D
+		poly_node.visible = true
 	else:
 		poly_node = Polygon2D.new()
 		poly_node.name = "Polygon2D"
