@@ -4,6 +4,7 @@ extends Node2D
 ## Upgrade types are accessed via the global Upgrade class (class_name Upgrade).
 
 @export var grid_config: BrickGridConfig = BrickGridConfig.new()
+@export var layout: BrickLayout = AsciiLayout.new()
 
 # Paddle & ball
 const PADDLE_Y: float = 660.0
@@ -130,28 +131,19 @@ func _spawn_bricks() -> void:
 	for brick: Node in bricks.get_children():
 		brick.queue_free()
 	bricks_left = 0
-	var cols: int = grid_config.cols
-	var brick_w: float = grid_config.brick_w
-	var gap: float = grid_config.gap
-	var total_w: float = cols * brick_w + (cols - 1) * gap
+	var total_w: float = (
+		grid_config.cols * grid_config.brick_w + (grid_config.cols - 1) * grid_config.gap
+	)
 	var start_x: float = (playfield.size.x - total_w) / 2.0
 
-	for row in range(grid_config.rows):
-		for col in range(cols):
-			var brick: StaticBody2D = brick_scene.instantiate()
-			brick.color = grid_config.colors[row % grid_config.colors.size()]
-			brick.position = Vector2(
-				start_x + col * (brick_w + gap) + brick_w / 2.0,
-				(
-					grid_config.margin_top
-					+ row * (grid_config.brick_h + gap)
-					+ grid_config.brick_h / 2.0
-				),
-			)
-			brick.add_to_group("brick")
-			brick.destroyed.connect(_on_brick_destroyed)
-			bricks.add_child(brick)
-			bricks_left += 1
+	for entry: BrickEntry in layout.build(grid_config):
+		var brick: StaticBody2D = brick_scene.instantiate()
+		brick.color = entry.color
+		brick.position = Vector2(start_x + entry.position.x, entry.position.y)
+		brick.add_to_group("brick")
+		brick.destroyed.connect(_on_brick_destroyed)
+		bricks.add_child(brick)
+		bricks_left += 1
 
 
 func _reset_round() -> void:
