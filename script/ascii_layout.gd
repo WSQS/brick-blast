@@ -16,9 +16,19 @@ func build(config: BrickGridConfig) -> Array[BrickEntry]:
 		for col in range(cols):
 			var entry := BrickEntry.new()
 			entry.color = config.colors[row % config.colors.size()]
-			entry.position = Vector2(
-				col * (brick_w + gap) + brick_w / 2.0,
-				config.margin_top + row * (config.brick_h + gap) + config.brick_h / 2.0
+			# Rectangle as a 4-vertex polygon, in grid-local absolute coords
+			# (origin at the grid's top-left corner). The center this produced
+			# in R2 was (col*(w+gap)+w/2, margin_top+row*(h+gap)+h/2); these
+			# vertices are exactly that center ± (w/2, h/2).
+			var x: float = col * (brick_w + gap)
+			var y: float = config.margin_top + row * (config.brick_h + gap)
+			entry.polygon = PackedVector2Array(
+				[
+					Vector2(x, y),
+					Vector2(x + brick_w, y),
+					Vector2(x + brick_w, y + config.brick_h),
+					Vector2(x, y + config.brick_h),
+				]
 			)
 			result.append(entry)
 	return result

@@ -137,13 +137,26 @@ func _spawn_bricks() -> void:
 	var start_x: float = (playfield.size.x - total_w) / 2.0
 
 	for entry: BrickEntry in layout.build(grid_config):
+		var center: Vector2 = _polygon_centroid(entry.polygon)
 		var brick: StaticBody2D = brick_scene.instantiate()
 		brick.color = entry.color
-		brick.position = Vector2(start_x + entry.position.x, entry.position.y)
+		brick.position = Vector2(start_x + center.x, center.y)
 		brick.add_to_group("brick")
 		brick.destroyed.connect(_on_brick_destroyed)
 		bricks.add_child(brick)
 		bricks_left += 1
+
+
+func _polygon_centroid(polygon: PackedVector2Array) -> Vector2:
+	# Centroid of a convex polygon = mean of its vertices.
+	# For the axis-aligned rectangles AsciiLayout produces, this equals the
+	# center (R2's entry.position), so brick placement is unchanged.
+	if polygon.is_empty():
+		return Vector2.ZERO
+	var sum := Vector2.ZERO
+	for v in polygon:
+		sum += v
+	return sum / float(polygon.size())
 
 
 func _reset_round() -> void:
