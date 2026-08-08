@@ -3,20 +3,7 @@ extends Node2D
 
 ## Upgrade types are accessed via the global Upgrade class (class_name Upgrade).
 
-# Brick grid
-const COLS: int = 8
-const ROWS: int = 5
-const BRICK_W: float = 52.0
-const BRICK_H: float = 22.0
-const BRICK_GAP: float = 4.0
-const BRICK_MARGIN_TOP: float = 80.0
-const COLORS: Array[Color] = [
-	Color("e94560"),
-	Color("f5a623"),
-	Color("16c79a"),
-	Color("0f3460"),
-	Color("7c3aed"),
-]
+@export var grid_config: BrickGridConfig = BrickGridConfig.new()
 
 # Paddle & ball
 const PADDLE_Y: float = 660.0
@@ -143,16 +130,23 @@ func _spawn_bricks() -> void:
 	for brick: Node in bricks.get_children():
 		brick.queue_free()
 	bricks_left = 0
-	var total_w: float = COLS * BRICK_W + (COLS - 1) * BRICK_GAP
+	var cols: int = grid_config.cols
+	var brick_w: float = grid_config.brick_w
+	var gap: float = grid_config.gap
+	var total_w: float = cols * brick_w + (cols - 1) * gap
 	var start_x: float = (playfield.size.x - total_w) / 2.0
 
-	for row in range(ROWS):
-		for col in range(COLS):
+	for row in range(grid_config.rows):
+		for col in range(cols):
 			var brick: StaticBody2D = brick_scene.instantiate()
-			brick.color = COLORS[row % COLORS.size()]
+			brick.color = grid_config.colors[row % grid_config.colors.size()]
 			brick.position = Vector2(
-				start_x + col * (BRICK_W + BRICK_GAP) + BRICK_W / 2.0,
-				BRICK_MARGIN_TOP + row * (BRICK_H + BRICK_GAP) + BRICK_H / 2.0,
+				start_x + col * (brick_w + gap) + brick_w / 2.0,
+				(
+					grid_config.margin_top
+					+ row * (grid_config.brick_h + gap)
+					+ grid_config.brick_h / 2.0
+				),
 			)
 			brick.add_to_group("brick")
 			brick.destroyed.connect(_on_brick_destroyed)
