@@ -11,5 +11,5 @@ extends RefCounted
 ## D016 decision I. Promoting to a typed class removes the key-typo risk
 ## (entry["positon"]) that the Dictionary form only catches at runtime.
 
-var position: Vector2 = Vector2.ZERO
+var polygon: PackedVector2Array = PackedVector2Array()
 var color: Color = Color.WHITE
